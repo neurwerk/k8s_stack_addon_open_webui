@@ -123,6 +123,12 @@ def test_model_modes_leave_mcp_authentication_unchanged(tmp_path: Path) -> None:
     )
     connections = json.loads(config["data"]["OPENAI_API_CONFIGS"])
     models = {model: entry for entry in connections.values() for model in entry["model_ids"]}
+    assert {
+        model
+        for entry in connections.values()
+        if any(tag["name"] == "self-hosted" for tag in entry.get("tags", []))
+        for model in entry["model_ids"]
+    } == {"local-model"}
     assert "headers" not in models["local-model"]
     assert "headers" not in models["example-chat"]
     assert "example-personal-chat" not in models
