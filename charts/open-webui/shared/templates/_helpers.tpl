@@ -44,7 +44,11 @@
 {{- $path := $api.path | default (printf "/bindings/%s" $binding.id) -}}
 {{- if not (regexMatch `^/[a-zA-Z0-9/_-]+$` $path) }}{{ fail "invalid AgentGateway API path" }}{{ end -}}
 {{- $url := printf "%s%s/v1" (trimSuffix "/" $.Values.frontendOpenWebui.agentGateway.origin) (trimSuffix "/" $path) -}}
-{{- $_ := set $configs (len $urls | toString) (dict "enable" true "auth_type" "system_oauth" "model_ids" $selected) -}}
+{{- $config := dict "enable" true "auth_type" "system_oauth" "model_ids" $selected -}}
+{{- if eq $group "self-hosted-api-providers" -}}
+{{- $_ := set $config "tags" (list (dict "name" "self-hosted")) -}}
+{{- end -}}
+{{- $_ := set $configs (len $urls | toString) $config -}}
 {{- $urls = append $urls $url -}}{{- $keys = append $keys "" -}}
 {{- end -}}
 {{- end -}}
